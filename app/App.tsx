@@ -26,7 +26,7 @@ function AuthStack() {
     <Stack.Navigator
       screenOptions={{
         headerShown: false,
-        animationEnabled: true,
+        animation: 'default',
       }}
     >
       <Stack.Screen name="Login" component={LoginScreen} />
@@ -175,7 +175,7 @@ function AppTabs() {
 
 // Main App Component
 export default function App() {
-  const { user, isLoading, checkAuth, isAuthenticated } = useAuth();
+  const { isLoading, checkAuth, isAuthenticated } = useAuth();
   const [appReady, setAppReady] = React.useState(false);
 
   useEffect(() => {
