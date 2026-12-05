@@ -1,15 +1,14 @@
-import React from 'react';
 import {
   View,
   Text,
   TouchableOpacity,
   StyleSheet,
   ScrollView,
-  Image,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useAuth } from '../hooks/useAuth';
 
-export default function ProfileScreen({ navigation }: any) {
+export default function ProfileScreen(_: any) {
   const { user, logout } = useAuth();
 
   const handleLogout = async () => {
@@ -26,6 +25,8 @@ export default function ProfileScreen({ navigation }: any) {
               : 'https://via.placeholder.com/100',
           }}
           style={styles.avatar}
+          contentFit="cover"
+          cachePolicy="memory-disk"
         />
         <Text style={styles.name}>{user?.name}</Text>
         <Text style={styles.email}>{user?.email}</Text>

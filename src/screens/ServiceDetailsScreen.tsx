@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,11 +6,11 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
-  Image,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useServices } from '../hooks/useServices';
 
-export default function ServiceDetailsScreen({ route, navigation }: any) {
+export default function ServiceDetailsScreen({ route }: any) {
   const { serviceId } = route.params;
   const { selectedService, isLoading, getServiceDetails } = useServices();
 
@@ -40,6 +40,9 @@ export default function ServiceDetailsScreen({ route, navigation }: any) {
         <Image
           source={{ uri: selectedService.images[0] }}
           style={styles.headerImage}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={150}
         />
       )}
 
@@ -55,6 +58,8 @@ export default function ServiceDetailsScreen({ route, navigation }: any) {
             <Image
               source={{ uri: selectedService.provider.avatar }}
               style={styles.providerAvatar}
+              contentFit="cover"
+              cachePolicy="memory-disk"
             />
           )}
         </View>

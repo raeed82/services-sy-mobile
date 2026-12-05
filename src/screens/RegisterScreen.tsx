@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   View,
   Text,
@@ -10,8 +10,8 @@ import {
   StyleSheet,
   KeyboardAvoidingView,
   Platform,
-  Picker,
 } from 'react-native';
+import { Picker } from '@react-native-picker/picker';
 import { useAuth } from '../hooks/useAuth';
 
 export default function RegisterScreen({ navigation }: any) {
@@ -116,7 +116,7 @@ export default function RegisterScreen({ navigation }: any) {
             <View style={styles.pickerContainer}>
               <Picker
                 selectedValue={role}
-                onValueChange={(itemValue) => setRole(itemValue)}
+                onValueChange={(itemValue: 'user' | 'admin') => setRole(itemValue)}
                 enabled={!isLoading}
               >
                 <Picker.Item label="مستخدم عادي" value="user" />

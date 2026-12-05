@@ -7,8 +7,8 @@ import {
   StyleSheet,
   ActivityIndicator,
   RefreshControl,
-  Image,
 } from 'react-native';
+import { Image } from 'expo-image';
 import { useServices } from '../hooks/useServices';
 import { useAuth } from '../hooks/useAuth';
 
@@ -36,6 +36,9 @@ export default function HomeScreen({ navigation }: any) {
         <Image
           source={{ uri: item.images[0] }}
           style={styles.cardImage}
+          contentFit="cover"
+          cachePolicy="memory-disk"
+          transition={150}
         />
       )}
       <View style={styles.cardContent}>

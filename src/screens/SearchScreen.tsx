@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import {
   View,
   Text,
@@ -15,8 +15,6 @@ export default function SearchScreen({ navigation }: any) {
     filteredServices,
     isLoading,
     searchServices,
-    filterByCategory,
-    selectedCategory,
   } = useServices();
   const [searchQuery, setSearchQuery] = useState('');
 
