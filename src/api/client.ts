@@ -1,8 +1,8 @@
 import axios, { AxiosInstance } from 'axios';
 
 // عناوين الخوادم
-const PRIMARY_API = 'https://3000-igqiqsxl8dynj9paim065-e382b976.manus-asia.computer'; // Manus
-const FALLBACK_API = 'http://95.169.192.233'; // السيرفر الخارجي
+const PRIMARY_API = 'https://services-sy.com'; // Manus
+const FALLBACK_API = 'https://services-sy.net'; // السيرفر الخارجي
 
 interface ApiClientConfig {
   timeout?: number;
@@ -68,7 +68,6 @@ class ApiClient {
     data?: any,
     config?: any
   ): Promise<T> {
-    let lastError: any;
 
     // محاولة الاتصال بـ Manus أولاً
     try {
@@ -84,7 +83,6 @@ class ApiClient {
       
       return response.data;
     } catch (error) {
-      lastError = error;
       console.warn('⚠️ فشل الاتصال بـ Manus');
     }
 
