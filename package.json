@@ -12,7 +12,8 @@
     "test": "jest --watch",
     "build:android": "eas build --platform android",
     "build:ios": "eas build --platform ios",
-    "build:all": "eas build"
+    "build:all": "eas build",
+    "postinstall": "node scripts/apply-expo-patch.js"
   },
   "dependencies": {
     "@expo/config-plugins": "^7.9.2",
