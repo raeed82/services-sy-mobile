@@ -2,7 +2,7 @@
   "expo": {
     "name": "منصة الخدمات السورية",
     "slug": "services-sy-mobile",
-    "version": "1.0.0",
+    "version": "8.3.9",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -15,7 +15,6 @@
       "**/*"
     ],
     "ios": {
-      "supportsTabletMode": true,
       "bundleIdentifier": "com.servicesy.mobile",
       "buildNumber": "1",
       "config": {
@@ -28,7 +27,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.servicesy.mobile",
-      "versionCode": 1,
+      "versionCode": 733,
       "permissions": [
         "android.permission.INTERNET",
         "android.permission.CAMERA",
