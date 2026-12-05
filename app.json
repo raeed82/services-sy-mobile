@@ -11,15 +11,11 @@
       "resizeMode": "contain",
       "backgroundColor": "#ffffff"
     },
-    "assetBundlePatterns": [
-      "**/*"
-    ],
+    "assetBundlePatterns": ["**/*"],
     "ios": {
       "bundleIdentifier": "com.servicesy.mobile",
       "buildNumber": "1",
-      "config": {
-        "usesNonExemptEncryption": false
-      }
+      "config": {"usesNonExemptEncryption": false}
     },
     "android": {
       "adaptiveIcon": {
@@ -37,23 +33,12 @@
         "android.permission.RECORD_AUDIO"
       ]
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
-    "plugins": [
-      [
-        "expo-image-picker",
-        {
-          "photosPermission": "السماح بالوصول إلى الصور",
-          "cameraPermission": "السماح بالوصول إلى الكاميرا"
-        }
-      ]
-    ],
-    "extra": {
-      "eas": {
-        "projectId": "eebecabe-1614-4fe6-8d58-0b3da0f5d90a"
-      }
-    },
+    "web": {"favicon": "./assets/favicon.png"},
+    "plugins": [["expo-image-picker", {
+      "photosPermission": "السماح بالوصول إلى الصور",
+      "cameraPermission": "السماح بالوصول إلى الكاميرا"
+    }]],
+    "extra": {"eas": {"projectId": "142c2cf1-f7c0-49e4-ae0c-aebe97e05af2"}},
     "owner": "raed_services_sy"
   }
 }
