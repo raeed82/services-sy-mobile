@@ -1,175 +1,59 @@
-import axios, { AxiosInstance } from 'axios';
+// عميل HTTP متوافق مع React Native؛ لا يستخدم حزم Node مثل crypto/http.
+const PRIMARY_API = 'https://services-sy.com';
+const FALLBACK_API = 'https://services-sy.net';
 
-// عناوين الخوادم
-const PRIMARY_API = 'https://services-sy.com'; // Manus
-const FALLBACK_API = 'https://services-sy.net'; // السيرفر الخارجي
-
-interface ApiClientConfig {
-  timeout?: number;
-  retryAttempts?: number;
-  retryDelay?: number;
-}
+type HttpMethod = 'get' | 'post' | 'put' | 'delete' | 'patch';
+interface RequestConfig { headers?: Record<string, string>; timeout?: number; }
 
 class ApiClient {
-  private primaryClient: AxiosInstance;
-  private fallbackClient: AxiosInstance;
-  private currentApi: string = PRIMARY_API;
-  private isUsingFallback: boolean = false;
-  private config: ApiClientConfig;
+  private currentApi = PRIMARY_API;
+  private isUsingFallback = false;
+  private readonly timeout: number;
 
-  constructor(config: ApiClientConfig = {}) {
-    this.config = {
-      timeout: config.timeout || 10000,
-      retryAttempts: config.retryAttempts || 3,
-      retryDelay: config.retryDelay || 1000,
-    };
+  constructor(config: { timeout?: number } = {}) { this.timeout = config.timeout ?? 10000; }
 
-    // إنشاء عميل Manus الأساسي
-    this.primaryClient = axios.create({
-      baseURL: PRIMARY_API,
-      timeout: this.config.timeout,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-
-    // إنشاء عميل السيرفر الخارجي
-    this.fallbackClient = axios.create({
-      baseURL: FALLBACK_API,
-      timeout: this.config.timeout,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-
-    // إضافة interceptors للتعامل مع الأخطاء
-    this.setupInterceptors();
+  private async requestFrom(baseUrl: string, method: HttpMethod, url: string, data?: unknown, config: RequestConfig = {}) {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : undefined;
+    const timer = controller ? setTimeout(() => controller.abort(), config.timeout ?? this.timeout) : undefined;
+    try {
+      const response = await fetch(`${baseUrl}${url}`, {
+        method: method.toUpperCase(),
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(config.headers ?? {}) },
+        body: method === 'get' || method === 'delete' ? undefined : JSON.stringify(data ?? {}),
+        signal: controller?.signal,
+      });
+      const text = await response.text();
+      let payload: any = null;
+      try { payload = text ? JSON.parse(text) : null; } catch { payload = text; }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return payload;
+    } finally { if (timer) clearTimeout(timer); }
   }
 
-  private setupInterceptors() {
-    // Interceptor للعميل الأساسي
-    this.primaryClient.interceptors.response.use(
-      (response) => response,
-      async (error) => {
-        console.warn('❌ فشل الاتصال بـ Manus، جاري الاتصال بالسيرفر الخارجي...');
-        this.isUsingFallback = true;
-        this.currentApi = FALLBACK_API;
-        throw error;
-      }
-    );
-  }
-
-  /**
-   * إرسال طلب مع نظام Fallback
-   */
-  async request<T = any>(
-    method: 'get' | 'post' | 'put' | 'delete' | 'patch',
-    url: string,
-    data?: any,
-    config?: any
-  ): Promise<T> {
-
-    // محاولة الاتصال بـ Manus أولاً
+  async request<T = any>(method: HttpMethod, url: string, data?: unknown, config?: RequestConfig): Promise<T> {
     try {
-      console.log(`📡 محاولة الاتصال بـ Manus: ${PRIMARY_API}${url}`);
-      const response = await this.primaryClient[method](url, data, config);
-      
-      // إذا كنا كنا نستخدم Fallback وعاد الاتصال، عد إلى Manus
-      if (this.isUsingFallback) {
-        console.log('✅ عاد الاتصال بـ Manus');
-        this.isUsingFallback = false;
-        this.currentApi = PRIMARY_API;
+      const result = await this.requestFrom(PRIMARY_API, method, url, data, config);
+      this.currentApi = PRIMARY_API; this.isUsingFallback = false; return result as T;
+    } catch (primaryError) {
+      console.warn('فشل الاتصال بالخادم الأساسي، تتم محاولة الخادم الاحتياطي', primaryError);
+      try {
+        const result = await this.requestFrom(FALLBACK_API, method, url, data, config);
+        this.currentApi = FALLBACK_API; this.isUsingFallback = true; return result as T;
+      } catch (fallbackError) {
+        console.error('فشل الاتصال بالخادمين', fallbackError);
+        throw new Error('فشل الاتصال بكلا الخادمين. تحقق من اتصالك بالإنترنت.');
       }
-      
-      return response.data;
-    } catch (error) {
-      console.warn('⚠️ فشل الاتصال بـ Manus');
-    }
-
-    // محاولة الاتصال بالسيرفر الخارجي
-    try {
-      console.log(`📡 محاولة الاتصال بالسيرفر الخارجي: ${FALLBACK_API}${url}`);
-      const response = await this.fallbackClient[method](url, data, config);
-      
-      this.isUsingFallback = true;
-      this.currentApi = FALLBACK_API;
-      console.log('✅ تم الاتصال بالسيرفر الخارجي بنجاح');
-      
-      return response.data;
-    } catch (error) {
-      console.error('❌ فشل الاتصال بالسيرفر الخارجي أيضاً');
-      throw new Error('فشل الاتصال بكلا الخادمين. تحقق من اتصالك بالإنترنت.');
     }
   }
-
-  /**
-   * طلب GET
-   */
-  get<T = any>(url: string, config?: any): Promise<T> {
-    return this.request<T>('get', url, undefined, config);
-  }
-
-  /**
-   * طلب POST
-   */
-  post<T = any>(url: string, data?: any, config?: any): Promise<T> {
-    return this.request<T>('post', url, data, config);
-  }
-
-  /**
-   * طلب PUT
-   */
-  put<T = any>(url: string, data?: any, config?: any): Promise<T> {
-    return this.request<T>('put', url, data, config);
-  }
-
-  /**
-   * طلب DELETE
-   */
-  delete<T = any>(url: string, config?: any): Promise<T> {
-    return this.request<T>('delete', url, undefined, config);
-  }
-
-  /**
-   * طلب PATCH
-   */
-  patch<T = any>(url: string, data?: any, config?: any): Promise<T> {
-    return this.request<T>('patch', url, data, config);
-  }
-
-  /**
-   * الحصول على الخادم الحالي
-   */
-  getCurrentApi(): string {
-    return this.currentApi;
-  }
-
-  /**
-   * التحقق من استخدام Fallback
-   */
-  isUsingFallbackServer(): boolean {
-    return this.isUsingFallback;
-  }
-
-  /**
-   * الحصول على حالة الاتصال
-   */
-  getConnectionStatus(): {
-    current: string;
-    primary: string;
-    fallback: string;
-    isUsingFallback: boolean;
-  } {
-    return {
-      current: this.currentApi,
-      primary: PRIMARY_API,
-      fallback: FALLBACK_API,
-      isUsingFallback: this.isUsingFallback,
-    };
-  }
+  get<T = any>(url: string, config?: RequestConfig) { return this.request<T>('get', url, undefined, config); }
+  post<T = any>(url: string, data?: unknown, config?: RequestConfig) { return this.request<T>('post', url, data, config); }
+  put<T = any>(url: string, data?: unknown, config?: RequestConfig) { return this.request<T>('put', url, data, config); }
+  delete<T = any>(url: string, config?: RequestConfig) { return this.request<T>('delete', url, undefined, config); }
+  patch<T = any>(url: string, data?: unknown, config?: RequestConfig) { return this.request<T>('patch', url, data, config); }
+  getCurrentApi() { return this.currentApi; }
+  isUsingFallbackServer() { return this.isUsingFallback; }
+  getConnectionStatus() { return { current: this.currentApi, primary: PRIMARY_API, fallback: FALLBACK_API, isUsingFallback: this.isUsingFallback }; }
 }
 
-// إنشاء instance واحد من ApiClient
 export const apiClient = new ApiClient();
-
 export default apiClient;
